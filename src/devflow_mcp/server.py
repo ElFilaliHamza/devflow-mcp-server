@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import StaticTokenVerifier
 
 from . import db as dbmod
 from .config_store import load_config, save_config
@@ -17,7 +18,18 @@ from .project_scanner import scan_env_template, scan_readme, summarize_readme
 
 # Configure for Streamable HTTP on the standard /mcp endpoint.
 # Host and port are passed to run() at startup, not to the constructor.
-mcp = FastMCP("DevFlow")
+# When DEVFLOW_AUTH_TOKEN is set (read once at import time), every client
+# must present it as a bearer token; unset keeps local, no-auth convenience.
+_auth_token = os.getenv("DEVFLOW_AUTH_TOKEN", "").strip()
+if _auth_token:
+    mcp = FastMCP(
+        "DevFlow",
+        auth=StaticTokenVerifier(
+            tokens={_auth_token: {"sub": "devflow", "client_id": "devflow"}}
+        ),
+    )
+else:
+    mcp = FastMCP("DevFlow")
 
 
 # ---------------------------------------------------------------------------
