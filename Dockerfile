@@ -11,14 +11,13 @@ RUN pip install uv && uv sync --frozen
 # Create data directory for persistent storage
 RUN mkdir -p /data
 
-# Expose MCP HTTP port (default 8080 for SSE)
+# Expose MCP HTTP port
 EXPOSE 8080
 
-# Environment variables
+# Environment variables (DEVFLOW_AUTH_TOKEN must be provided at runtime)
 ENV DEVFLOW_HOME=/data
-ENV MCP_TRANSPORT=sse
-ENV MCP_HOST=0.0.0.0
-ENV MCP_PORT=8080
+ENV DEVFLOW_HOST=0.0.0.0
+ENV DEVFLOW_PORT=8080
 
 # Entry point
 CMD ["uv", "run", "python", "-m", "devflow_mcp"]

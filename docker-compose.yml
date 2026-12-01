@@ -10,9 +10,9 @@ services:
       - devflow-data:/data
     environment:
       - DEVFLOW_HOME=/data
-      - MCP_TRANSPORT=streamable-http
-      - MCP_HOST=0.0.0.0
-      - MCP_PORT=8080
+      - DEVFLOW_HOST=0.0.0.0
+      - DEVFLOW_PORT=8080
+      - DEVFLOW_AUTH_TOKEN=${DEVFLOW_AUTH_TOKEN:?Set DEVFLOW_AUTH_TOKEN in your environment before starting the container}
     restart: unless-stopped
 
 volumes:
