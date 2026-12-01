@@ -9,24 +9,15 @@ import os
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 from . import db as dbmod
 from .config_store import load_config, save_config
 from .project_scanner import scan_env_template, scan_readme, summarize_readme
 
-# Get host and port from environment variables with defaults
-MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
-MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
-
-# Configure for Streamable HTTP at root path for MCP client compatibility
-mcp = FastMCP(
-    "DevFlow", 
-    host=MCP_HOST, 
-    port=MCP_PORT,
-    mount_path="/",
-    streamable_http_path="/"
-)
+# Configure for Streamable HTTP on the standard /mcp endpoint.
+# Host and port are passed to run() at startup, not to the constructor.
+mcp = FastMCP("DevFlow")
 
 
 # ---------------------------------------------------------------------------
@@ -378,5 +369,6 @@ def runbook_resource(project: str) -> str:
 
 
 def main() -> None:
-    # Use streamable-http transport for compatibility with MCP clients like Claude Code
-    mcp.run(transport="streamable-http")
+    host = os.getenv("DEVFLOW_HOST", "127.0.0.1")
+    port = int(os.getenv("DEVFLOW_PORT", "8080"))
+    mcp.run(transport="http", host=host, port=port)
